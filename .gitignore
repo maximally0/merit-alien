@@ -1,0 +1,21 @@
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Kombai working data (canvas + art are committed; scratch dirs are not)
+.kombai/tmp/
+.kombai/assets/
+.kombai/memory/
+
+# Local build output
+_export/
