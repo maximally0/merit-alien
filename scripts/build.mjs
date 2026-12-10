@@ -54,7 +54,7 @@ const PAGES = [
 const HEAD_MARK = '<!-- merit-alien:head -->';
 
 const FRAMING_CSS = `
-<style>
+<style id="merit-alien-framing">
 /* Static-export framing (added by scripts/build.mjs) */
 html{scroll-behavior:smooth}
 body{overflow-x:hidden}
@@ -91,8 +91,11 @@ function headBlock(p) {
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#fffcf8">
   <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="public/fonts/nb-international-pro/NBInternationalProCG-Book.woff2" as="font" type="font/woff2" crossorigin>${FRAMING_CSS}`;
+  <link rel="preload" href="public/fonts/nb-international-pro/NBInternationalProCG-Book.woff2" as="font" type="font/woff2" crossorigin>`;
 }
+
+/** The framing stylesheet is versioned in place so edits reach already-built pages. */
+const FRAMING_RE = /<style id="merit-alien-framing">[\s\S]*?<\/style>/;
 
 for (const p of PAGES) {
   let html = await readFile(p.file, 'utf8');
@@ -109,6 +112,17 @@ for (const p of PAGES) {
   html = html.replace('<html><head>', '<html lang="en"><head>');
   if (!html.includes(HEAD_MARK)) {
     html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">${headBlock(p)}`);
+  }
+
+  // drop the unversioned block written by the first build
+  const LEGACY_FRAMING = new RegExp('<style>\\s*\\/\\* Static-export framing[\\s\\S]*?<\\/style>');
+  html = html.replace(LEGACY_FRAMING, '');
+
+  // framing styles: replace the versioned block, or add it to a fresh export
+  if (FRAMING_RE.test(html)) {
+    html = html.replace(FRAMING_RE, FRAMING_CSS);
+  } else {
+    html = html.replace('</head>', `${FRAMING_CSS}\n</head>`);
   }
 
   // demo / hand-off notice, once per footer
