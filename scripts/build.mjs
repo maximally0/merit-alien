@@ -6,6 +6,9 @@
  *
  * Idempotent: re-running it is safe, and it repairs files built by older
  * versions of this script (bare marker text node, missing shared script).
+ *
+ * It also injects the demo/hand-off notice into every footer, so the notice
+ * survives a fresh export from the design canvas.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -60,7 +63,20 @@ body{overflow-x:hidden}
 .hero-rule{display:none !important}
 .hero-rule ~ p{border-top:0 !important;padding-top:0 !important;margin-top:14px !important}
 .hero-rule ~ p::before{content:'';display:block;width:590px;max-width:100%;height:1px;background:rgba(255,255,255,.42);margin:0 0 28px}
+/* Demo / hand-off notice in the footer */
+.foot-note{display:flex;gap:14px;align-items:flex-start;margin:26px 0 0;padding:14px 18px;border:1px solid rgba(255,255,255,.34);border-radius:6px;background:rgba(18,14,10,.34);max-width:1040px}
+.foot-note-tag{flex:none;font-size:9px;line-height:1;letter-spacing:.12em;text-transform:uppercase;color:#1b1b1b;background:#f2f1ed;border-radius:3px;padding:5px 7px;margin-top:2px}
+.foot-note p{margin:0;font-size:12.5px;line-height:19px;color:rgba(255,255,255,.94)}
+.foot-note strong{font-weight:500;color:#fff}
+@media (max-width:640px){.foot-note{flex-direction:column;gap:10px}}
 </style>`;
+
+// Sits immediately above the legal paragraph in every footer.
+const NOTICE = `<div class="foot-note" role="note">
+      <span class="foot-note-tag">Demo site</span>
+      <p><strong>Merit Alien is a dummy website.</strong> This is a fictional brand built for a design exercise, not a real immigration service. Any information submitted through this site would be handled by a separate, independent immigration company, not by Merit Alien. Nothing here is legal advice.</p>
+    </div>
+    <div class="legal"`;
 
 function headBlock(p) {
   return `
@@ -93,6 +109,11 @@ for (const p of PAGES) {
   html = html.replace('<html><head>', '<html lang="en"><head>');
   if (!html.includes(HEAD_MARK)) {
     html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">${headBlock(p)}`);
+  }
+
+  // demo / hand-off notice, once per footer
+  if (!html.includes('class="foot-note"')) {
+    html = html.replace('<div class="legal"', NOTICE);
   }
 
   // shared behaviour, once

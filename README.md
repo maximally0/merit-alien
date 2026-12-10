@@ -1,5 +1,7 @@
 # Merit Alien
 
+> **Dummy website.** Merit Alien is a fictional brand built for a design exercise, not a real immigration service. Any information submitted through this site would be handled by a **separate, independent immigration company** — not by Merit Alien. Nothing here is legal advice.
+
 A rebrand of [globalcitizens.ai](https://globalcitizens.ai) for **Merit Alien** — same information architecture, layout, typography and motion language, with a new mark, a new wordmark and art-directed replacement imagery.
 
 Six pages, built as standalone HTML/CSS/JS with no build step or framework.
